@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jar2Dex</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+</head>
+<body>
+<main>
+<h1>Jar2Dex</h1>
+<p>Convert Java JAR files or Smali source into Android DEX files directly in your browser. D8 and DX are included automatically.</p>
+
+<label id="drop">
+  <strong>Drop a .jar file here</strong>
+  <span class="btn">Browse Files</span>
+  <input id="file" type="file">
+</label>
+<p id="info" hidden></p>
+<section id="error" role="alert" hidden></section>
+
+<fieldset id="settings">
+  <legend>Compile settings</legend>
+  <label>Compiler
+    <select id="compiler">
+      <option value="d8" disabled>D8 (checking…)</option>
+      <option value="dx" disabled>DX (checking…)</option>
+    </select>
+  </label>
+  <label>Minimum Android API level
+    <select id="api"><option>13</option><option selected>21</option><option>24</option><option>26</option><option>28</option></select>
+  </label>
+</fieldset>
+
+<button id="convert" class="btn" disabled>Convert</button>
+
+<section id="progress" hidden>
+  <progress id="bar" max="4" value="0"></progress>
+  <p id="stage" role="status"></p>
+</section>
+<section id="result" hidden></section>
+<details><summary>Compiler log</summary><pre id="console"></pre></details>
+<footer>Java runs in your browser with CheerpJ from Leaning Technologies’ CDN. An internet connection is required for the runtime.</footer>
+</main>
+<script src="smali.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
