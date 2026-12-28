@@ -185,8 +185,11 @@ if (typeof document !== 'undefined') {
         const version = checkDex(dex);
         made.push({ name: e.name, dex });
         const p = document.createElement('p'), a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([dex])); urls.push(a.href);
-        a.download = e.name; a.className = 'btn'; a.textContent = 'Download DEX';
+        // Only expose verified binary DEX bytes; never save compiler output/log text.
+        const dexBlob = new Blob([dex], { type: 'application/vnd.android.dex' });
+        a.href = URL.createObjectURL(dexBlob); urls.push(a.href);
+        a.download = e.name.toLowerCase().endsWith('.dex') ? e.name : `${e.name}.dex`;
+        a.className = 'btn'; a.textContent = 'Download DEX';
         p.append(`${e.name}: ${(dex.length / 1024).toFixed(1)} KB, DEX ${version}, checksum OK `, a);
         $('result').append(p);
       }
