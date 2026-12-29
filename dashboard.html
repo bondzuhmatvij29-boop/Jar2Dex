@@ -1,97 +1,74 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827">
-<title>Jar2Dex Dashboard</title>
-<style>
-:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#0b1020;color:#edf2ff}
-*{box-sizing:border-box}body{margin:0;padding:28px 16px}main{max-width:980px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-h1{font-size:28px;margin:0}p{color:#9eacc9}.muted{font-size:13px;color:#8290ad}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.card{background:#151d32;border:1px solid #26334f;border-radius:16px;padding:20px}
-.card span{display:block;color:#9eacc9;font-size:13px}.value{font-size:34px;font-weight:700;margin-top:8px}
-section{margin-top:22px}.activity{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #26334f}
-button{border:1px solid #405071;background:#202c46;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
-#state{font-size:13px;color:#9eacc9}#feed{max-height:420px;overflow:auto}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e1b">
+  <title>Jar2Dex Dashboard</title>
+  <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
-<main>
-<header><div><h1>Jar2Dex Dashboard</h1><p>Anonymous usage overview</p></div><div><span id="state">Connecting…</span> <button id="refresh">Refresh</button></div></header>
-<div class="grid">
-  <div class="card"><span>Anonymous visitors</span><div class="value" id="visitors">—</div></div>
-  <div class="card"><span>Currently online</span><div class="value" id="online">—</div></div>
-  <div class="card"><span>Files selected (latest per user)</span><div class="value" id="selected">—</div></div>
-  <div class="card"><span>Conversions started (latest per user)</span><div class="value" id="started">—</div></div>
-  <div class="card"><span>Successful (latest per user)</span><div class="value" id="success">—</div></div>
-  <div class="card"><span>Failed (latest per user)</span><div class="value" id="failed">—</div></div>
-</div>
-<section class="card"><h2>Latest activity</h2><div id="feed" class="muted">Waiting for data…</div></section>
-<p class="muted">No filenames, file contents, names, email addresses or IP addresses are stored by this dashboard. Counts are approximate and can be manipulated by visitors because this passwordless dashboard uses public read access.</p>
-</main>
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAj0gnsJag631_LtCNQ4RVkLuE6CtFVTN8",
-  authDomain: "jar2dex.firebaseapp.com",
-  databaseURL: "https://jar2dex-default-rtdb.firebaseio.com",
-  projectId: "jar2dex",
-  storageBucket: "jar2dex.firebasestorage.app",
-  messagingSenderId: "709207407198",
-  appId: "1:709207407198:web:762890971db29c08fed2cf",
-  measurementId: "G-LJLMREGW8K"
-};
-const db = getDatabase(initializeApp(firebaseConfig));
-const $ = id => document.getElementById(id);
-const labels = {
-  file_selected: 'JAR/ZIP selected',
-  conversion_started: 'Conversion started',
-  conversion_success: 'Conversion completed successfully',
-  conversion_failed: 'Conversion failed'
-};
-const time = value => new Date(value).toLocaleString();
-async function refresh() {
-  $('state').textContent = 'Loading…';
-  try {
-    const [v, p, a] = await Promise.all([
-      get(ref(db, 'visits')), get(ref(db, 'presence')), get(ref(db, 'activity'))
-    ]);
-    const visits = v.val() || {}, presence = p.val() || {}, activity = a.val() || {};
-    $('visitors').textContent = Object.keys(visits).length;
-    const online = Object.values(presence).filter(x => x && x.status === 'online' && Date.now() - Number(x.lastSeen || 0) < 90000).length;
-    $('online').textContent = online;
-    const events = Object.values(activity).filter(Boolean);
-    const count = action => events.filter(x => x.action === action).length;
-    $('selected').textContent = count('file_selected');
-    $('started').textContent = count('conversion_started');
-    $('success').textContent = count('conversion_success');
-    $('failed').textContent = count('conversion_failed');
-    const rows = events.sort((x,y) => Number(y.timestamp || 0) - Number(x.timestamp || 0)).slice(0,30);
-    $('feed').textContent = '';
-    if (!rows.length) $('feed').textContent = 'No activity yet.';
-    for (const item of rows) {
-      const row = document.createElement('div');
-      row.className = 'activity';
-      const left = document.createElement('span');
-      left.textContent = labels[item.action] || 'Activity';
-      const right = document.createElement('span');
-      right.className = 'muted';
-      right.textContent = item.timestamp ? time(item.timestamp) : '';
-      row.append(left,right); $('feed').append(row);
-    }
-    $('state').textContent = 'Updated ' + new Date().toLocaleTimeString();
-  } catch (e) {
-    $('state').textContent = 'Error: ' + e.message;
-  }
-}
-$('refresh').addEventListener('click', refresh);
-refresh();
-setInterval(refresh, 15000);
-</script>
+<header>
+  <h1>Jar2Dex Dashboard</h1>
+  <p>Usage Statistics and Activity Monitoring</p>
+
+  <nav>
+    <a href="index.html">Converter</a>
+    <a href="lite.html">Lite Version</a>
+    <a href="legacy-dashboard.html">Legacy Dashboard</a>
+  </nav>
+</header>
+
+<main>
+
+  <section>
+    <h2>Overview</h2>
+
+    <div class="stats">
+
+      <article>
+        <h3>Visitors</h3>
+        <p id="visitors">Loading...</p>
+      </article>
+
+      <article>
+        <h3>Online</h3>
+        <p id="online">Loading...</p>
+      </article>
+
+      <article>
+        <h3>Successful Conversions</h3>
+        <p id="success">Loading...</p>
+      </article>
+
+      <article>
+        <h3>Failed Conversions</h3>
+        <p id="failed">Loading...</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Latest Activity</h2>
+    <p id="activity">Loading activity...</p>
+  </section>
+
+  <section>
+    <h2>Connection</h2>
+    <p id="dashboardStatus">Connecting to Firebase...</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>Jar2Dex Analytics</p>
+  <p>Statistics are approximate and may be delayed.</p>
+</footer>
+
+<script type="module" src="js/dashboard.js"></script>
+
 </body>
 </html>
