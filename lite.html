@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jar2Dex Lite</title>
+<link rel="stylesheet" href="css/lite.css">
+</head>
+<body>
+
+<h1>Jar2Dex Lite</h1>
+<p>Lightweight interface for mobile browsers.</p>
+
+<p>
+  <a href="index.html">Switch to Full Version</a>
+</p>
+
+<hr>
+
+<h2>JAR to DEX</h2>
+
+<form id="liteForm">
+  <p>
+    <label for="liteFile">Select archive:</label><br>
+    <input type="file" id="liteFile" accept=".jar,.zip">
+  </p>
+
+  <p>
+    <label for="liteCompiler">Compiler:</label><br>
+    <select id="liteCompiler">
+      <option value="d8">D8</option>
+      <option value="dx">DX</option>
+    </select>
+  </p>
+
+  <p>
+    <label for="liteApi">Android API:</label><br>
+    <select id="liteApi">
+      <option value="13">13</option>
+      <option value="21" selected>21</option>
+      <option value="24">24</option>
+      <option value="26">26</option>
+      <option value="28">28</option>
+    </select>
+  </p>
+
+  <p>
+    <button type="submit" id="liteConvert">Convert to DEX</button>
+  </p>
+</form>
+
+<div id="liteStatus">Ready.</div>
+<div id="liteResult"></div>
+
+<hr>
+<p>
+  <a href="dashboard.html">Dashboard</a>
+</p>
+
+<script src="js/lite.js"></script>
+</body>
+</html>
