@@ -50,6 +50,12 @@ if (typeof document !== 'undefined') {
   const RUNTIMES = { d8: ['D8', 'vendor/d8.jar'], dx: ['DX', 'vendor/dx.jar'] };
   let jar = null, sources = null, busy = false, booted = null, urls = [];
 
+  const track = (action, detail = {}) => {
+    window.dispatchEvent(new CustomEvent('jar2dex:activity', {
+      detail: { action, ...detail }
+    }));
+  };
+
   const refresh = () => {
     const o = $('compiler').selectedOptions[0];
     $('convert').disabled = busy || !jar || (!sources && (!o || o.disabled));
@@ -71,7 +77,6 @@ if (typeof document !== 'undefined') {
     if (!$('compiler').value || $('compiler').selectedOptions[0].disabled) o.selected = true;
   }
 
-  // Finds a tool in vendor/ under its short or original download name.
   async function fromVendor(...names) {
     for (const name of names) {
       const response = await fetch(`vendor/${name}`, { cache: 'no-store' });
@@ -143,23 +148,24 @@ if (typeof document !== 'undefined') {
       jar = bytes;
       $('info').textContent = `${file.name}, ${(file.size / 1024).toFixed(1)} KB, ${file.type || 'application/java-archive'}, ${sources ? `${smali.length} .smali files` : `${classes} classes`}`;
       $('info').hidden = false;
+      track('file_selected');
     } catch (e) { fail(e.message); }
     refresh();
   }
 
   async function compile(key, api, step) {
-      if (!engines[key]) throw new Error(`Bundled ${RUNTIMES[key][0]} compiler is unavailable. Check that ${RUNTIMES[key][1]} exists on GitHub Pages.`);
-      cheerpjAddStringFile(`/str/${key}.jar`, engines[key]);
-      const cp = `/str/${key}.jar`;
-      step(2, `Compiling with ${RUNTIMES[key][0]}. The first run can take several minutes`);
-      const out = '/files/out.zip';
-      const code = key === 'd8'
-        ? await cheerpjRunMain('com.android.tools.r8.D8', cp, '--release', '--min-api', api, '--output', out, '/str/input.jar')
-        : await cheerpjRunMain('com.android.dx.command.Main', cp, '--dex', `--min-sdk-version=${api}`, '--multi-dex', `--output=${out}`, '/str/input.jar');
-      if (code !== 0) throw new Error(`The compiler failed (exit code ${code}). Open “Compiler log”, then reload the page before retrying.`);
-      const zip = new Uint8Array(await (await cjFileBlob(out)).arrayBuffer());
-      const entries = listZip(zip).filter(e => /^classes\d*\.dex$/.test(e.name));
-      return Promise.all(entries.map(async e => ({ name: e.name, dex: await extract(zip, e) })));
+    if (!engines[key]) throw new Error(`Bundled ${RUNTIMES[key][0]} compiler is unavailable. Check that ${RUNTIMES[key][1]} exists on GitHub Pages.`);
+    cheerpjAddStringFile(`/str/${key}.jar`, engines[key]);
+    const cp = `/str/${key}.jar`;
+    step(2, `Compiling with ${RUNTIMES[key][0]}. The first run can take several minutes`);
+    const out = '/files/out.zip';
+    const code = key === 'd8'
+      ? await cheerpjRunMain('com.android.tools.r8.D8', cp, '--release', '--min-api', api, '--output', out, '/str/input.jar')
+      : await cheerpjRunMain('com.android.dx.command.Main', cp, '--dex', `--min-sdk-version=${api}`, '--multi-dex', `--output=${out}`, '/str/input.jar');
+    if (code !== 0) throw new Error(`The compiler failed (exit code ${code}). Open “Compiler log”, then reload the page before retrying.`);
+    const zip = new Uint8Array(await (await cjFileBlob(out)).arrayBuffer());
+    const entries = listZip(zip).filter(e => /^classes\d*\.dex$/.test(e.name));
+    return Promise.all(entries.map(async e => ({ name: e.name, dex: await extract(zip, e) })));
   }
 
   async function convert() {
@@ -169,6 +175,7 @@ if (typeof document !== 'undefined') {
     let current = '';
     const timer = setInterval(() => $('stage').textContent = `${current} (${Math.round((Date.now() - began) / 1000)} s)`, 1000);
     const step = (n, t) => { current = t; stage(n, t); };
+    track('conversion_started', { compiler: sources ? 'smali' : key });
     try {
       step(1, 'Starting the Java runtime');
       if (typeof cheerpjInit !== 'function') throw new Error('CheerpJ did not load. Check your connection or ad blocker, then reload.');
@@ -179,13 +186,10 @@ if (typeof document !== 'undefined') {
       step(3, 'Verifying the DEX output');
       if (!outputs.length) throw new Error('No DEX file was produced.');
       $('result').textContent = '';
-      const made = [];
       for (const e of outputs) {
         const dex = e.dex;
         const version = checkDex(dex);
-        made.push({ name: e.name, dex });
         const p = document.createElement('p'), a = document.createElement('a');
-        // Only expose verified binary DEX bytes; never save compiler output/log text.
         const dexBlob = new Blob([dex], { type: 'application/vnd.android.dex' });
         a.href = URL.createObjectURL(dexBlob); urls.push(a.href);
         a.download = e.name.toLowerCase().endsWith('.dex') ? e.name : `${e.name}.dex`;
@@ -194,9 +198,11 @@ if (typeof document !== 'undefined') {
         $('result').append(p);
       }
       $('result').hidden = false;
+      track('conversion_success', { compiler: sources ? 'smali' : key, files: outputs.length });
       clearInterval(timer); stage(4, 'Done');
     } catch (e) {
       console.error(e);
+      track('conversion_failed', { compiler: sources ? 'smali' : key });
       clearInterval(timer); $('progress').hidden = true;
       fail(e.message || String(e));
     }
