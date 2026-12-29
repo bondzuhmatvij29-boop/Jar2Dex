@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "visits": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['firstVisit', 'lastVisit'])",
+        "firstVisit": { ".validate": "newData.isNumber()" },
+        "lastVisit": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "presence": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['lastSeen', 'status'])",
+        "lastSeen": { ".validate": "newData.isNumber()" },
+        "status": { ".validate": "newData.val() == 'online'" },
+        "$other": { ".validate": false }
+      }
+    },
+    "activity": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['action', 'timestamp'])",
+        "action": { ".validate": "newData.val() == 'file_selected' || newData.val() == 'conversion_started' || newData.val() == 'conversion_success' || newData.val() == 'conversion_failed'" },
+        "timestamp": { ".validate": "newData.isNumber()" },
+        "compiler": { ".validate": "newData.val() == null || newData.val() == 'd8' || newData.val() == 'dx' || newData.val() == 'smali'" },
+        "files": { ".validate": "newData.val() == null || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
