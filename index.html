@@ -11,7 +11,7 @@
 <body>
 <main>
 <h1>Jar2Dex</h1>
-<p class="version">Build 2026.12.28 · DEX-only output validation</p>
+<p class="version">Build 2026.12.29 · DEX-only output validation</p>
 <p>Convert Java JAR files or Smali source into Android DEX files directly in your browser. D8 and DX are included automatically.</p>
 
 <label id="drop">
@@ -31,7 +31,13 @@
     </select>
   </label>
   <label>Minimum Android API level
-    <select id="api"><option>13</option><option selected>21</option><option>24</option><option>26</option><option>28</option></select>
+    <select id="api">
+      <option>13</option>
+      <option selected>21</option>
+      <option>24</option>
+      <option>26</option>
+      <option>28</option>
+    </select>
   </label>
 </fieldset>
 
@@ -42,10 +48,15 @@
   <p id="stage" role="status"></p>
 </section>
 <section id="result" hidden></section>
-<details><summary>Compiler log</summary><pre id="console"></pre></details>
+<details>
+  <summary>Compiler log</summary>
+  <pre id="console"></pre>
+</details>
 <footer>Java runs in your browser with CheerpJ from Leaning Technologies’ CDN. An internet connection is required for the runtime.</footer>
 </main>
+
 <script src="smali.js"></script>
-<script src="app.js?v=20261228-dexonly"></script>
+<script src="analytics.js"></script>
+<script src="app.js?v=20261229-analytics"></script>
 </body>
 </html>
