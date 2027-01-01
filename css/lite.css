@@ -83,3 +83,24 @@ button:disabled {
     padding: 9px;
   }
 }
+
+[hidden] {
+  display: none !important;
+}
+
+fieldset {
+  border: 1px solid #c7d2df;
+  background: #fff;
+}
+
+#error {
+  padding: 12px;
+  border: 1px solid #c0392b;
+  color: #a12a1d;
+  background: #fff;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
