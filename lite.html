@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,43 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jar2Dex Lite</title>
   <link rel="stylesheet" href="css/lite.css">
+  <script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
 </head>
 <body>
 
 <h1>Jar2Dex Lite</h1>
-
-<p>Lightweight interface for older and slower browsers.</p>
-
-<p>
-  <a href="index.html">Switch to Full Version</a>
-</p>
-
+<p>Lightweight JAR to DEX converter.</p>
+<p><a href="index.html">Switch to Full Version</a></p>
 <hr>
 
-<h2>JAR Archive Information</h2>
+<h2>Convert JAR to DEX</h2>
 
-<form id="liteForm">
-
+<div id="drop">
   <p>
-    <label for="liteFile">Select JAR or ZIP archive:</label>
-    <input
-      type="file"
-      id="liteFile"
-      accept=".jar,.zip"
-    >
+    <label for="file">Select JAR or ZIP archive:</label>
+    <input type="file" id="file" accept=".jar,.zip">
   </p>
+</div>
 
+<p id="info" hidden></p>
+<div id="error" role="alert" hidden></div>
+
+<fieldset id="settings">
+  <legend>Settings</legend>
   <p>
-    <label for="liteCompiler">Compiler:</label>
-    <select id="liteCompiler">
-      <option value="d8">D8</option>
-      <option value="dx">DX</option>
+    <label for="compiler">Compiler:</label>
+    <select id="compiler">
+      <option value="d8" disabled>D8 (checking...)</option>
+      <option value="dx" disabled>DX (checking...)</option>
     </select>
   </p>
-
   <p>
-    <label for="liteApi">Android API:</label>
-    <select id="liteApi">
+    <label for="api">Android API:</label>
+    <select id="api">
       <option value="13">13</option>
       <option value="19">19</option>
       <option value="21" selected>21</option>
@@ -51,27 +46,30 @@
       <option value="28">28</option>
     </select>
   </p>
+</fieldset>
 
-  <p>
-    <button type="submit" id="liteConvert">
-      Check Archive
-    </button>
-  </p>
+<p><button id="convert" type="button" disabled>Convert to DEX</button></p>
 
-</form>
+<div id="progress" hidden>
+  <progress id="bar" max="4" value="0"></progress>
+  <p id="stage" role="status">Preparing...</p>
+</div>
 
-<div id="liteStatus">Ready.</div>
-<div id="liteResult"></div>
+<div id="result" hidden></div>
+
+<details>
+  <summary>Compiler Log</summary>
+  <pre id="console"></pre>
+</details>
 
 <hr>
-
 <h2>Navigation</h2>
-
 <p><a href="dashboard.html">Full Dashboard</a></p>
 <p><a href="legacy-dashboard.html">Legacy Dashboard</a></p>
 <p><a href="index.html">Full Converter</a></p>
 
-<script src="js/lite.js"></script>
+<script type="module" src="js/analytics.js"></script>
+<script src="js/app.js"></script>
 
 </body>
 </html>
