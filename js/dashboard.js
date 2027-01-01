@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAj0gnsJag631_LtCNQ4RVkLuE6CtFVT8",
+  apiKey: "AIzaSyAj0gnsJag631_LtCNQ4RVkLuE6CtFVTN8",
   authDomain: "jar2dex.firebaseapp.com",
   databaseURL: "https://jar2dex-default-rtdb.firebaseio.com",
   projectId: "jar2dex",
@@ -62,7 +62,7 @@ async function refreshDashboard() {
 
       if (
         item &&
-        item.online === true &&
+        item.status === "online" &&
         now - Number(item.lastSeen || 0) < 90000
       ) {
         online++;
@@ -73,8 +73,8 @@ async function refreshDashboard() {
       const item = activity[uid];
       if (!item) return;
 
-      if (item.type === "conversion_success") success++;
-      if (item.type === "conversion_failed") failed++;
+      if (item.action === "conversion_success") success++;
+      if (item.action === "conversion_failed") failed++;
 
       if (
         !latest ||
@@ -92,7 +92,7 @@ async function refreshDashboard() {
     if (latest) {
       display(
         "activity",
-        latest.type.replace(/_/g, " ") +
+        latest.action.replace(/_/g, " ") +
         " — " +
         formatDate(latest.timestamp)
       );
